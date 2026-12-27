@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b67">
+  <title>Новогодний квиз</title>
+  <style>
+    :root {
+      --ink: #173451;
+      --muted: #71859a;
+      --blue: #2879bd;
+      --blue-dark: #173b67;
+      --ice: #eaf6ff;
+      --red: #ef6b69;
+      --gold: #f5bd55;
+      --green: #55b79c;
+      --paper: #ffffff;
+      --line: #e4edf4;
+      --shadow: 0 16px 42px rgba(28, 73, 112, .12);
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 5%, rgba(255,255,255,.95) 0 5%, transparent 26%),
+        radial-gradient(ellipse at 94% 16%, rgba(255,255,255,.8) 0 4%, transparent 24%),
+        linear-gradient(145deg, #eff9ff 0%, #e8f4fb 48%, #f5faff 100%);
+      font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+      overflow-x: hidden;
+    }
+    body::before, body::after {
+      content: "✦   ❄      ·       ❄       ✧      ·      ❄";
+      position: fixed;
+      z-index: 0;
+      pointer-events: none;
+      color: rgba(67, 137, 183, .13);
+      font-size: 25px;
+      letter-spacing: 24px;
+      white-space: nowrap;
+      animation: drift 24s linear infinite;
+    }
+    body::before { top: 8%; left: -12%; }
+    body::after { top: 78%; left: -5%; font-size: 18px; animation-duration: 32s; }
+    @keyframes drift { from { transform: translateX(0) } to { transform: translateX(180px) } }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 3px solid rgba(40,121,189,.4); outline-offset: 3px; }
+    .page { position: relative; z-index: 1; width: min(1120px, calc(100% - 36px)); margin: 0 auto; padding: 34px 0 48px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 25px; }
+    .brand { display: flex; align-items: center; gap: 15px; min-width: 0; }
+    .brand-icon {
+      width: 58px; height: 58px; flex: 0 0 58px; display: grid; place-items: center;
+      border-radius: 19px; color: white; font-size: 30px;
+      background: linear-gradient(145deg, #4a9bd0, #246aa7);
+      box-shadow: 0 9px 22px rgba(40,121,189,.22);
+      transform: rotate(-5deg);
+    }
+    .eyebrow { color: #4386b2; text-transform: uppercase; letter-spacing: .16em; font-size: 10px; font-weight: 900; margin-bottom: 4px; }
+    h1 { margin: 0; color: var(--blue-dark); font-size: clamp(26px, 4vw, 39px); line-height: 1.05; letter-spacing: -.035em; }
+    .subtitle { margin: 7px 0 0; color: var(--muted); font-size: 14px; }
+    .top-decoration { color: #e8ae46; font-size: 34px; padding-right: 10px; transform: rotate(12deg); }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 20px; }
+    .section-title { margin: 0; color: var(--blue-dark); font-size: 20px; letter-spacing: -.02em; }
+    .toolbar-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+    .category-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .category-card {
+      --accent: #4a98c8; --tint: #e8f5fc;
+      position: relative; min-height: 190px; overflow: hidden; text-align: left;
+      padding: 20px 17px 17px; border: 1px solid rgba(255,255,255,.8); border-radius: 21px;
+      color: var(--ink); background: rgba(255,255,255,.92); box-shadow: var(--shadow);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .category-card::after { content: ""; position: absolute; width: 115px; height: 115px; border-radius: 50%; right: -37px; bottom: -40px; background: var(--tint); }
+    .category-card:hover { transform: translateY(-5px); box-shadow: 0 20px 35px rgba(28,73,112,.16); }
+    .category-card:disabled { cursor: default; opacity: .8; }
+    .category-card .emoji { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 21px; border-radius: 15px; background: var(--tint); font-size: 27px; }
+    .category-card h3 { position: relative; z-index: 1; margin: 0 0 7px; color: var(--blue-dark); font-size: 16px; line-height: 1.2; }
+    .category-card p { position: relative; z-index: 1; margin: 0; color: var(--muted); font-size: 11px; }
+    .category-card .count { position: absolute; top: 18px; right: 17px; color: #91a3b3; font-weight: 800; font-size: 11px; }
+    .category-view { animation: rise .24s ease; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: translateY(0) } }
+    .category-head { display: flex; align-items: center; gap: 16px; padding: 21px 23px; margin-bottom: 17px; border-radius: 20px; background: white; box-shadow: 0 8px 25px rgba(30,75,111,.07); }
+    .category-head-icon { display: grid; place-items: center; width: 58px; height: 58px; flex: 0 0 58px; border-radius: 18px; background: var(--tint); font-size: 32px; }
+    .category-head-copy { flex: 1; min-width: 0; }
+    .category-head h2 { margin: 0; color: var(--blue-dark); font-size: 23px; }
+    .category-head p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .back-btn { flex: 0 0 auto; border: 0; background: #f0f7fc; color: #47718f; border-radius: 11px; padding: 11px 13px; font-weight: 800; font-size: 12px; }
+    .question-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .question-card {
+      min-height: 110px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+      border: 1px solid #e6eff5; border-radius: 16px; padding: 15px; text-align: left;
+      background: rgba(255,255,255,.94); color: var(--ink); box-shadow: 0 6px 18px rgba(30,75,111,.055);
+      transition: .18s ease;
+    }
+    .question-card:hover:not(:disabled) { transform: translateY(-3px); border-color: #9dc8e4; box-shadow: 0 12px 24px rgba(30,75,111,.1); }
+    .question-card:disabled { cursor: default; background: #f2f7f9; color: #9aabb8; box-shadow: none; }
+    .question-meta { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; }
+    .question-number { color: #8ba1b2; font-size: 10px; font-weight: 900; letter-spacing: .08em; }
+    .question-label { margin-top: 14px; font-size: 13px; line-height: 1.3; font-weight: 800; }
+    .game-note { margin: 20px 2px 0; color: #8398a9; font-size: 11px; text-align: center; }
+    .empty-state { padding: 30px; border-radius: 20px; text-align: center; background: white; color: var(--muted); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(13,38,64,.55); backdrop-filter: blur(7px); }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      width: min(620px, 100%); max-height: min(88vh, 780px); overflow: auto; position: relative;
+      padding: 33px; border-radius: 26px; background: #fff; box-shadow: 0 24px 80px rgba(5,28,49,.3);
+      animation: pop .2s ease;
+    }
+    @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.98) } to { opacity: 1; transform: translateY(0) scale(1) } }
+    .modal-close { position: absolute; top: 15px; right: 16px; width: 34px; height: 34px; border: 0; border-radius: 50%; color: #6d8497; background: #eff5f8; font-size: 19px; }
+    .modal-kicker { color: #4c93bd; font-size: 10px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+    .modal h2 { margin: 12px 0 23px; color: var(--blue-dark); font-size: clamp(22px, 4vw, 30px); line-height: 1.28; letter-spacing: -.025em; }
+    .answer-box { display: none; padding: 17px 19px; border-radius: 17px; color: #245c53; background: #eaf8f3; border: 1px solid #d5f0e5; animation: rise .2s ease; }
+    .answer-box.show { display: block; }
+    .answer-title { margin-bottom: 6px; color: #47957f; font-size: 10px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .answer-text { font-size: 16px; line-height: 1.5; font-weight: 700; }
+    .reveal-button { width: 100%; margin-top: 2px; padding: 14px; border: 0; border-radius: 13px; color: #fff; background: var(--blue); font-weight: 900; box-shadow: 0 8px 18px rgba(40,121,189,.2); }
+    .footer { margin-top: 34px; text-align: center; color: #9aabba; font-size: 10px; }
+    @media (max-width: 900px) {
+      .category-grid { grid-template-columns: repeat(3, 1fr); }
+      .question-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .page { width: min(100% - 24px, 520px); padding-top: 20px; }
+      .top-decoration { display: none; }
+      .brand-icon { width: 49px; height: 49px; flex-basis: 49px; font-size: 25px; border-radius: 16px; }
+      .subtitle { font-size: 12px; }
+                  .toolbar { align-items: flex-start; flex-direction: column; }
+      .category-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .category-card { min-height: 150px; padding: 15px; border-radius: 17px; }
+      .category-card .emoji { width: 42px; height: 42px; margin-bottom: 15px; font-size: 24px; }
+      .category-card h3 { font-size: 14px; }
+        .category-card .count { top: 14px; right: 14px; font-size: 10px; }
+      .category-head { flex-wrap: wrap; padding: 16px; gap: 11px; }
+      .category-head-icon { width: 48px; height: 48px; flex-basis: 48px; font-size: 27px; }
+      .category-head h2 { font-size: 20px; }
+      .category-head p { font-size: 11px; }
+      .back-btn { margin-left: auto; }
+      .question-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+      .question-card { min-height: 98px; padding: 12px; }
+      .question-label { font-size: 12px; }
+      .modal { padding: 27px 20px 21px; border-radius: 21px; }
+      .modal h2 { margin-right: 14px; }
+      }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topline">
+      <div class="brand">
+        <div class="brand-icon">❄</div>
+        <div>
+          <div class="eyebrow">Праздничная игра</div>
+          <h1>Новогодний квиз</h1>
+          <p class="subtitle">Выберите категорию и откройте любой вопрос</p>
+        </div>
+      </div>
+      <div class="top-decoration" aria-hidden="true">✧</div>
+    </header>
+
+    <div class="toolbar">
+      <h2 class="section-title" id="sectionTitle">Выберите категорию</h2>
+    </div>
+
+    <section id="mainContent" aria-live="polite"></section>
+    <p class="game-note">Каждый участник может самостоятельно выбрать категорию и вопрос. Чтобы увидеть правильный ответ, нажмите «Показать ответ».</p>
+    <footer class="footer">❄️ Пусть эта игра добавит немного новогоднего настроения! ❄️</footer>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalQuestion">
+    <div class="modal">
+      <button class="modal-close" id="closeModal" type="button" aria-label="Закрыть">×</button>
+      <div class="modal-kicker" id="modalKicker">Категория · вопрос 1</div>
+      <h2 id="modalQuestion"></h2>
+      <div class="answer-box" id="answerBox">
+        <div class="answer-title">Правильный ответ</div>
+        <div class="answer-text" id="answerText"></div>
+      </div>
+      <button class="reveal-button" id="revealBtn" type="button">Показать ответ</button>
+    </div>
+  </div>
+
+  <script>
+    const categories = [
+      {
+        id: "traditions", title: "Традиции", emoji: "🎄", tint: "#e8f5fc", accent: "#4a98c8",
+        description: "Обычаи, праздничные ритуалы и история Нового года",
+        questions: [
+          ["Какой месяц в России называют «волшебником», потому что он приносит Новый год?", "Декабрь."],
+          ["Что в старину называли «райским деревом» и наряжали к празднику?", "Ёлку."],
+          ["Что принято произносить в полночь 31 декабря, поднимая бокалы?", "«С Новым годом!» или «Ура!» — можно засчитать любой из этих ответов."],
+          ["Что нужно сделать под бой курантов, чтобы желание исполнилось?", "Загадать желание. По одной из традиций его записывают на бумажке, сжигают и бросают записку в бокал."],
+          ["Какие жители России первыми встречают Новый год?", "Жители Камчатки и Дальнего Востока."],
+          ["Как называется костюмированная вечеринка, где все маскируются?", "Маскарад или карнавал."],
+          ["В каком месяце раньше на Руси отмечали Новый год, до реформы Петра I?", "В сентябре."],
+          ["Что вешали на ёлку в старину вместо стеклянных шаров?", "Яблоки, орехи, пряники, конфеты и бумажные украшения."],
+          ["Как называется старинная русская забава на Святки, когда ходят по домам и поют песни-пожелания?", "Колядки. А тех, кто поёт, называют колядовщиками."],
+          ["Зачем в некоторых семьях под скатерть кладут пучок сена?", "Чтобы год был богатым и сытным. Сено считается символом изобилия."],
+          ["Что делают в первые минуты Нового года, чтобы «впустить» удачу?", "На пару секунд открывают входную дверь или форточку, будто впуская Новый год."],
+          ["Что стараются не делать в первый день года, чтобы не «смыть» удачу?", "Не моют полы и не затевают большую уборку."],
+          ["В каком году Пётр I перенёс начало года на 1 января и велел украшать дома хвойными ветвями?", "В 1700 году."],
+          ["Почему к концу XIX века на ёлках всё чаще стали появляться стеклянные шары?", "Стеклянные игрушки были долговечнее, а в Германии наладили их массовое производство. Съедобные украшения быстро портились и привлекали мышей."]
+        ]
+      },
+      {
+        id: "food", title: "Новогодняя еда", emoji: "🍊", tint: "#fff3df", accent: "#e4a344",
+        description: "Вкусные символы праздника и необычные блюда разных стран",
+        questions: [
+          ["Какой цитрусовый фрукт — главный запах русского Нового года?", "Мандарин."],
+          ["Какое блюдо с варёными овощами, яйцом и майонезом носит имя французского повара?", "Салат «Оливье»."],
+          ["Какой напиток часто появляется в бокалах в новогодних фильмах?", "Шампанское. Для детской викторины можно также принять ответ «газировка»."],
+          ["Как называется сладость, которую к праздникам продают в виде ёлочек и петушков?", "Леденцы и сахарные петушки на палочке."],
+          ["В какой стране на Новый год едят 12 виноградин — по одной на каждый удар часов?", "В Испании."],
+          ["Какие блюда помогают японцам встретить новый год здоровыми и долгоживущими?", "Моти — рисовые пирожные — и длинная гречневая лапша тосикоси-соба."],
+          ["В каком салате вместо колбасы или мяса используют рыбу?", "В салате «Мимоза» — его готовят с рыбными консервами."],
+          ["Какое сладкое лакомство часто вешают на ёлку как угощение?", "Пряники, шоколадные медальки и леденцы."],
+          ["В какой стране на Новый год едят гороховый суп, чтобы год был «полным» и удачным?", "В Швеции и некоторых других странах Северной Европы."],
+          ["Почему в Японии едят длинную лапшу тосикоси-соба?", "Длинная лапша символизирует долгую жизнь."],
+          ["Какое печенье пекут в форме звёздочек, ёлочек и оленей?", "Имбирное печенье."],
+          ["В какой стране на праздничный стол ставят блюдо из чечевицы, потому что её зёрна напоминают монеты?", "В Италии. Чечевица считается символом денег и достатка."],
+          ["Почему мандарины стали новогодним символом в СССР?", "Они созревали в декабре–январе и были одними из немногих свежих фруктов зимой. К празднику их привозили из Грузии и Абхазии."]
+        ]
+      },
+      {
+        id: "symbols", title: "Символы и приметы", emoji: "🎁", tint: "#fcebea", accent: "#e57c78",
+        description: "Дед Мороз, украшения, счастливые цвета и праздничные поверья",
+        questions: [
+          ["Как зовут внучку Деда Мороза?", "Снегурочка."],
+          ["Какое животное станет символом 2027 года по восточному календарю?", "Коза (Овца). Год по китайскому календарю начнётся 6 февраля 2027 года."],
+          ["Что нельзя выносить из дома в новогоднюю ночь, чтобы не «вымести» счастье?", "Мусор и золу — так говорит примета."],
+          ["Что по примете нужно надеть на Новый год, чтобы год был счастливым?", "Новую одежду."],
+          ["Что дети отправляют Деду Морозу, чтобы рассказать о своих желаниях?", "Письмо с пожеланиями."],
+          ["Какое украшение надевают на макушку ёлки в самую последнюю очередь?", "Звезду."],
+          ["Что держит в руках Дед Мороз, кроме мешка с подарками?", "Посох."],
+          ["Почему на ёлку вешают звезду?", "Она символизирует Вифлеемскую звезду, которая, по легенде, привела волхвов к месту рождения Христа."],
+          ["Какой цвет одежды считается счастливым в новогоднюю ночь в некоторых культурах, например в Китае?", "Красный — цвет удачи и счастья."],
+          ["Что в некоторых странах не принято дарить на Новый год, потому что это считается символом расставания?", "Часы."],
+          ["Какой символ принято вешать над дверью, чтобы привлечь счастье?", "Подкову."],
+          ["Что делают с монеткой в новогоднюю ночь, чтобы привлечь богатство?", "Кладут в карман или под тарелку."],
+          ["Почему в некоторых странах на Новый год стараются не пользоваться острыми предметами?", "Считается, что острые предметы могут «отрезать» удачу и благополучие."],
+          ["Что символизирует посох Деда Мороза в русской традиции?", "Главным образом — власть над зимой и холодом: посох может замораживать воду, рисовать узоры и управлять метелями."]
+        ]
+      },
+      {
+        id: "world", title: "Вокруг света", emoji: "🌍", tint: "#e9f6ef", accent: "#58ad8d",
+        description: "Как празднуют Новый год в разных уголках планеты",
+        questions: [
+          ["В какой стране Деда Мороза зовут Санта-Клаусом и он живёт в Лапландии?", "В Финляндии. Деревня Санта-Клауса находится в Рованиеми."],
+          ["Как зовут итальянского Деда Мороза?", "Баббо Натале."],
+          ["В каких странах детям подарки приносит волшебник с длинной белой бородой — Кербобо или Аяз-ата?", "В Узбекистане — Кербобо, в Казахстане — Аяз-ата."],
+          ["В какой стране отмечают праздник Сонгкран, во время которого люди обливаются водой?", "В Таиланде. Сонгкран — тайский Новый год, который отмечают в апреле."],
+          ["Какие места встречают Новый год одними из первых, а какие — одними из последних?", "Одними из первых — острова Кирибати и Самоа, одними из последних — Гавайи и Аляска."],
+          ["Как зовут финского Деда Мороза, который живёт в Лапландии?", "Йоулупукки."],
+          ["В какой стране раньше в новогоднюю ночь выбрасывали из окон старые вещи, освобождая место для нового?", "В Италии. Сейчас чаще избавляются от небольших ненужных предметов."],
+          ["В какой стране Новый год встречают фейерверками и танцами на пляже, а Дед Мороз может прийти в плавках?", "В Бразилии."],
+          ["Как в Шотландии называют новогоднюю ночь и праздник?", "Хогманай."],
+          ["В какой стране принято съедать 12 виноградин под бой часов, загадывая желание на каждый месяц?", "В Испании."],
+          ["В какой стране Новый год отмечают весной и называют праздником Тет?", "Во Вьетнаме."],
+          ["По традиции First-Foot в Шотландии, кто должен первым войти в дом в новом году, чтобы принести удачу?", "Темноволосый мужчина. По традиции он приносит символические подарки — уголь и хлеб, которые означают тепло и сытость."],
+          ["Почему в Японии колокола звонят 108 раз в новогоднюю ночь?", "Согласно буддийским представлениям, у человека есть 108 мирских забот или страстей. Каждый удар символически помогает избавиться от одной из них."]
+        ]
+      },
+      {
+        id: "movies", title: "Мультфильмы и фильмы", emoji: "🎬", tint: "#f0eefe", accent: "#8c83c9",
+        description: "Любимые герои, зимние истории и новогодние сюжеты",
+        questions: [
+          ["Как называется мультфильм, где зимой в Простоквашино всё решает письмо Деду Морозу?", "«Зима в Простоквашино»."],
+          ["Как зовут мальчика, который попал в сказку к Снежной Королеве?", "Кай. Его искала Герда."],
+          ["Какой герой мультфильма «Ну, погоди!» поёт: «Расскажи, Снегурочка, где была…»?", "Волк. Снегурочку в этом эпизоде изображает Заяц."],
+          ["В каком мультфильме есть фраза «Письмо Деду Морозу — это серьёзно»?", "В «Смешариках», в серии «Письмо Деду Морозу»."],
+          ["Почтальона Печкина иногда принимают за новогоднего волшебника. Кто он на самом деле?", "Почтальон из мультфильма «Простоквашино», а не Дед Мороз. Это вопрос-ловушка!"],
+          ["Из какого мультфильма фраза: «Кто куды, а мы — к Деду Морозу!»?", "Из мультфильма «Зима в Простоквашино»."],
+          ["Как зовут весёлого снеговика из мультфильма «Холодное сердце»?", "Олаф. Он из «Холодного сердца», а не из сказки «Снежная королева»."],
+          ["В каком новогоднем фильме мальчик защищает свой дом от грабителей с помощью хитроумных ловушек?", "«Один дома»."],
+          ["В каком мультфильме волшебный поезд везёт детей прямо к Санта-Клаусу?", "«Полярный экспресс»."],
+          ["Что приносит из леса герой мультфильма «Падал прошлогодний снег»? Почему это смешно?", "Ёлку — кривую и странную, совсем не похожую на нарядную праздничную ёлку."],
+          ["Какая ловушка Кевина из фильма «Один дома» особенно подходит для зимы и превращает лестницу в каток?", "Скользкая лестница: вода замерзает на морозе, и поверхность становится похожей на каток."]
+        ]
+      }
+    ];
+
+    const state = {
+      activeCategory: null,
+      activeQuestion: null,
+      revealed: false
+    };
+    const $ = (id) => document.getElementById(id);
+    const mainContent = $("mainContent");
+    const modalBackdrop = $("modalBackdrop");
+
+    function renderCategories() {
+      $("sectionTitle").textContent = "Выберите категорию";
+      mainContent.innerHTML = `<div class="category-grid">${categories.map((cat) => `
+        <button class="category-card" type="button" data-category="${cat.id}" style="--tint:${cat.tint};--accent:${cat.accent}">
+          <span class="count">${cat.questions.length} вопросов</span>
+          <span class="emoji">${cat.emoji}</span>
+          <h3>${cat.title}</h3>
+        </button>`).join("")}</div>`;
+      mainContent.querySelectorAll("[data-category]").forEach((button) => {
+        button.addEventListener("click", () => openCategory(button.dataset.category));
+      });
+    }
+
+    function renderCategory(category) {
+      $("sectionTitle").textContent = "Выберите вопрос";
+      mainContent.innerHTML = `<div class="category-view">
+        <div class="category-head" style="--tint:${category.tint}">
+          <div class="category-head-icon">${category.emoji}</div>
+          <div class="category-head-copy"><h2>${category.title}</h2><p>${category.questions.length} вопросов</p></div>
+          <button class="back-btn" id="backBtn" type="button">← Все категории</button>
+        </div>
+        <div class="question-grid">${category.questions.map((q, index) => `
+          <button class="question-card" type="button" data-question="${index}">
+            <span class="question-meta"><span class="question-number">ВОПРОС ${String(index + 1).padStart(2, "0")}</span></span>
+            <span class="question-label">Открыть вопрос</span>
+          </button>`).join("")}</div>
+      </div>`;
+      $("backBtn").addEventListener("click", () => { state.activeCategory = null; render(); });
+      mainContent.querySelectorAll("[data-question]").forEach((button) => {
+        button.addEventListener("click", () => openQuestion(category.id, Number(button.dataset.question)));
+      });
+    }
+
+    function render() {
+      if (state.activeCategory) {
+        const category = categories.find((item) => item.id === state.activeCategory);
+        if (category) renderCategory(category);
+        else { state.activeCategory = null; renderCategories(); }
+      } else renderCategories();
+    }
+
+    function openCategory(categoryId) {
+      state.activeCategory = categoryId;
+      render();
+    }
+
+    function openQuestion(categoryId, index) {
+      const category = categories.find((item) => item.id === categoryId);
+      if (!category || !category.questions[index]) return;
+      state.activeCategory = categoryId;
+      state.activeQuestion = { categoryId, index };
+      state.revealed = false;
+      const question = category.questions[index];
+      $("modalKicker").textContent = `${category.emoji} ${category.title} · вопрос ${index + 1}`;
+      $("modalQuestion").textContent = question[0];
+      $("answerText").textContent = question[1];
+      $("answerBox").classList.remove("show");
+      $("revealBtn").disabled = false;
+      $("revealBtn").textContent = "Показать ответ";
+      modalBackdrop.classList.add("show");
+      $("closeModal").focus();
+    }
+
+    function closeQuestion() {
+      modalBackdrop.classList.remove("show");
+      state.activeQuestion = null;
+      state.revealed = false;
+    }
+
+    function revealAnswer() {
+      if (!state.activeQuestion || state.revealed) return;
+      state.revealed = true;
+      $("answerBox").classList.add("show");
+      $("revealBtn").disabled = true;
+      $("revealBtn").textContent = "Ответ показан";
+    }
+
+    $("revealBtn").addEventListener("click", revealAnswer);
+    $("closeModal").addEventListener("click", closeQuestion);
+    modalBackdrop.addEventListener("click", (event) => {
+      if (event.target === modalBackdrop) closeQuestion();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && modalBackdrop.classList.contains("show")) closeQuestion();
+    });
+
+    render();
+</script>
+</body>
+</html>
